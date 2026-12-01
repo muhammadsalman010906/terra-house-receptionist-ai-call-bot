@@ -1,0 +1,9 @@
+# Terra-House CRM — Google Sheets Schema
+
+## Sheet 1: `Leads`
+`Lead ID` | `Created At` | `Call ID` | `Customer Name` | `Phone` | `Enquiry Type` | `City` | `Location` | `Property Type` | `Property Size` | `Budget PKR` | `Requirements` | `Preferred Visit` | `Lead Status` | `Call Summary` | `Assigned Consultant`
+
+* **Deduplication Logic:** Incoming calls check `Phone` first. Returning callers update their existing row (`Lead Status` -> `Follow-Up`) and append timestamped notes to `Call Summary` without overwriting `Lead ID` or `Created At`.
+
+## Sheet 2: `Appointments`
+`Appointment ID` | `Lead ID` | `Customer Name` | `Phone` | `Appointment Type` | `Property Location` | `Appointment Start` | `Appointment End` | `Timezone` | `Calendar Event ID` | `Status`

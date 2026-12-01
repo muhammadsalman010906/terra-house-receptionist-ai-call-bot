@@ -1,0 +1,408 @@
+{
+  "name": "Terra House - Appointments",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "43116376-f61e-4417-884b-f61b3ed537a7",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "id": "751e16ff-093f-4ddd-8ed3-d2546b7a7a9e",
+      "name": "Webhook",
+      "webhookId": "43116376-f61e-4417-884b-f61b3ed537a7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N1Oac2GvOu1grXiC",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a0fd10d0-5b32-4d5f-9bce-2aff91017412",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "book_appointment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        96
+      ],
+      "id": "6d08617d-777c-40fa-ad24-47532f27da3b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "muhammadsalman010906@gmail.com",
+          "mode": "list",
+          "cachedResultName": "muhammadsalman010906@gmail.com"
+        },
+        "timeMin": "={{ DateTime.fromISO($('Webhook').item.json.body.appointment_start).toFormat('yyyy-MM-dd HH:mm:ss') }}\n",
+        "timeMax": "={{ DateTime.fromISO($('Webhook').item.json.body.appointment_end).toFormat('yyyy-MM-dd HH:mm:ss') }}\n",
+        "options": {
+          "timezone": {
+            "__rl": true,
+            "value": "Asia/Karachi",
+            "mode": "list",
+            "cachedResultName": "Asia/Karachi"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        192
+      ],
+      "id": "1e7e71ba-3667-4d77-923c-f79a3d41b26c",
+      "name": "Get availability in a calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "7aNpRpEOTmt4Y8pM",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  JSON.stringify({\n    available: $json.available,\n    message: $json.available\n      ? \"The requested slot is available. You may ask the caller to confirm if they want to book this appointment now.\"\n      : \"That time slot is already booked on Terra House's calendar. Please offer an alternative time window.\"\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        192
+      ],
+      "id": "ec72f848-bc4a-4a15-a819-a1cfa0df6041",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "muhammadsalman010906@gmail.com",
+          "mode": "list",
+          "cachedResultName": "muhammadsalman010906@gmail.com"
+        },
+        "start": "={{ DateTime.fromISO($('Webhook').item.json.body.appointment_start).toFormat('yyyy-MM-dd HH:mm:ss') }}\n",
+        "end": "={{ DateTime.fromISO($('Webhook').item.json.body.appointment_end).toFormat('yyyy-MM-dd HH:mm:ss') }}\n",
+        "additionalFields": {
+          "description": "={{ \"Customer: \" + $('Webhook').item.json.body.customer_name + \"\\nPhone: \" + $('Webhook').item.json.body.phone + \"\\nType: \" + $('Webhook').item.json.body.appointment_type + \"\\nLocation: \" + $('Webhook').item.json.body.property_location + \"\\nLead ID: \" + ($('Webhook').item.json.body.lead_id || \"N/A\") }}\n",
+          "location": "={{ $('Webhook').item.json.body.property_location }}",
+          "summary": "={{ \"Terra House \" + $('Webhook').item.json.body.appointment_type + \" - \" + $('Webhook').item.json.body.customer_name + \" (\" + $('Webhook').item.json.body.property_location + \")\" }}\n"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "bafdb107-f6be-4c9b-8b91-6927518edd73",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "7aNpRpEOTmt4Y8pM",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU",
+          "mode": "list",
+          "cachedResultName": "Terra-House CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1371176169,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit#gid=1371176169"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Appointment ID": "=• {{ \"APT-\" + $now.toFormat(\"yyyyMMdd-HHmmss\") }}",
+            "Lead ID": "={{ $('Webhook').item.json.body.lead_id || \"TH-DIRECT\" }}",
+            "Customer Name": "={{ $('Webhook').item.json.body.customer_name }}",
+            "Phone": "={{ $('Webhook').item.json.body.phone }}",
+            "Appointment Type": "={{ $('Webhook').item.json.body.phone }}",
+            "Property Location": "={{ $('Webhook').item.json.body.property_location }}",
+            "Appointment Start": "={{ $('Webhook').item.json.body.property_location }}",
+            "Appointment End": "={{ $('Webhook').item.json.body.appointment_end }}",
+            "Timezone": "Asia/Karachi",
+            "Calendar Event ID": "={{ $('Create an event').item.json.id }}",
+            "Status": "Confirmed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Appointment ID",
+              "displayName": "Appointment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Type",
+              "displayName": "Appointment Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Location",
+              "displayName": "Property Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Start",
+              "displayName": "Appointment Start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment End",
+              "displayName": "Appointment End",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timezone",
+              "displayName": "Timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calendar Event ID",
+              "displayName": "Calendar Event ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ab0d2542-28c5-4c22-b6d9-9c50a96d0c7a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nhsEfToVPkJtgucl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  JSON.stringify({\n    booked: true,\n    appointment_id: $json['Appointment ID'],\n    message: \"Appointment confirmed for \" + $('Webhook').item.json.body.customer_name + \" (\" + $('Webhook').item.json.body.appointment_type + \" at \" + $('Webhook').item.json.body.property_location + \").\"\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "11a18b84-9a20-4fbb-af9f-aed17a5f2416",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "action": "book_appointment",
+            "lead_id": "TH-20261201-193747",
+            "customer_name": "Usman Tariq",
+            "phone": "+923001234567",
+            "appointment_type": "Site Visit",
+            "property_location": "Multi Gardens B-17, Islamabad",
+            "appointment_start": "2026-12-03T15:00:00+05:00",
+            "appointment_end": "2026-12-03T16:00:00+05:00"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get availability in a calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "23252323-3c7c-4434-a762-30a0b6020410",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86595a18b9cafccad2e16d60900ff76c92795afb1d89e93c4692d2fc89bcbb4e"
+  },
+  "nodeGroups": [],
+  "id": "Kjt76HvPSgSH65iS",
+  "tags": []
+}

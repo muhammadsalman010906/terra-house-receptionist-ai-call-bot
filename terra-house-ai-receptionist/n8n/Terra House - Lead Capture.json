@@ -1,0 +1,649 @@
+{
+  "name": "Terra House - Lead Capture",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a2234a06-5898-4bcc-b47c-9530a0944d5b",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "8548ff25-38b0-4049-84de-03871f970098",
+      "name": "Webhook",
+      "webhookId": "a2234a06-5898-4bcc-b47c-9530a0944d5b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N1Oac2GvOu1grXiC",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU",
+          "mode": "list",
+          "cachedResultName": "Terra-House CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ $json.body.phone }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "4a5ab991-74c4-4042-97ac-45069c9fdd01",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nhsEfToVPkJtgucl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2ec95408-a6c7-48b8-adb2-9657af615b28",
+              "leftValue": "={{ $json.Phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "b2268ce0-e1ff-41ca-be18-aed9456d467d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU",
+          "mode": "list",
+          "cachedResultName": "Terra-House CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead ID": "={{ \"TH-\" + $now.toFormat(\"yyyyMMdd-HHmmss\") }}",
+            "Created At": "={{ $now.setZone(\"Asia/Karachi\").toFormat(\"yyyy-MM-dd HH:mm:ss\") }}",
+            "Call ID": "={{ $('Webhook').item.json.body.call_id }}",
+            "Customer Name": "={{ $('Webhook').item.json.body.customer_name }}",
+            "Phone": "={{ $('Webhook').item.json.body.phone }}",
+            "Enquiry Type": "={{ $('Webhook').item.json.body.enquiry_type }}",
+            "City": "={{ $('Webhook').item.json.body.city }}",
+            "Location": "={{ $('Webhook').item.json.body.location }}",
+            "Property Type": "={{ $('Webhook').item.json.body.property_type }}",
+            "Property Size": "={{ $('Webhook').item.json.body.property_type }}",
+            "Budget PKR": "={{ $('Webhook').item.json.body.budget_pkr }}",
+            "Requirements": "={{ $('Webhook').item.json.body.requirements }}",
+            "Preferred Visit": "={{ $('Webhook').item.json.body.preferred_visit }}",
+            "Lead Status": "New",
+            "Call Summary": "={{ $('Webhook').item.json.body.call_summary }}",
+            "Assigned Consultant": "Unassigned"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call ID",
+              "displayName": "Call ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Enquiry Type",
+              "displayName": "Enquiry Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Size",
+              "displayName": "Property Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget PKR",
+              "displayName": "Budget PKR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requirements",
+              "displayName": "Requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Visit",
+              "displayName": "Preferred Visit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Status",
+              "displayName": "Lead Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Summary",
+              "displayName": "Call Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Consultant",
+              "displayName": "Assigned Consultant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -112
+      ],
+      "id": "aefc955b-590a-41d1-8c7c-1fcba73fa898",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nhsEfToVPkJtgucl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU",
+          "mode": "list",
+          "cachedResultName": "Terra-House CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kMQzkTSb5cqqQTxnQWZIgK04uIePvCcB6dKeFZdY9QU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone": "={{ $('Webhook').item.json.body.phone }}",
+            "Call ID": "={{ $('Webhook').item.json.body.call_id }}",
+            "Customer Name": "={{ $('Webhook').item.json.body.customer_name || $('Get row(s) in sheet').item.json['Customer Name'] }}",
+            "Enquiry Type": "={{ $('Webhook').item.json.body.enquiry_type || $('Get row(s) in sheet').item.json['Enquiry Type'] }}",
+            "City": "={{ $('Webhook').item.json.body.city || $('Get row(s) in sheet').item.json['City'] }}",
+            "Location": "={{ $('Webhook').item.json.body.location || $('Get row(s) in sheet').item.json['Location'] }}",
+            "Property Type": "={{ $('Webhook').item.json.body.property_type || $('Get row(s) in sheet').item.json['Property Type'] }}",
+            "Property Size": "={{ $('Webhook').item.json.body.property_size || $('Get row(s) in sheet').item.json['Property Size'] }}",
+            "Budget PKR": "={{ $('Webhook').item.json.body.budget_pkr || $('Get row(s) in sheet').item.json['Budget PKR'] }}",
+            "Requirements": "=• {{ $('Webhook').item.json.body.requirements || $('Get row(s) in sheet').item.json['Requirements'] }}",
+            "Preferred Visit": "={{ $('Webhook').item.json.body.preferred_visit || $('Get row(s) in sheet').item.json['Preferred Visit'] }}",
+            "Lead Status": "Follow-Up",
+            "Call Summary": "={{ $('Get row(s) in sheet').item.json['Call Summary'] + \"\\n[\" + $now.setZone(\"Asia/Karachi\").toFormat(\"yyyy-MM-dd HH:mm\") + \"] \" + $('Webhook').item.json.body.call_summary }}"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call ID",
+              "displayName": "Call ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Enquiry Type",
+              "displayName": "Enquiry Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Size",
+              "displayName": "Property Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget PKR",
+              "displayName": "Budget PKR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requirements",
+              "displayName": "Requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Visit",
+              "displayName": "Preferred Visit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Status",
+              "displayName": "Lead Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Summary",
+              "displayName": "Call Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Consultant",
+              "displayName": "Assigned Consultant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        80
+      ],
+      "id": "b9e6a662-5de1-4ff2-9a3b-e57ded80d719",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nhsEfToVPkJtgucl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "team@example.com",
+        "subject": "={{ ($json['Lead Status'] === 'Follow-Up' ? '🔄 Returning Lead: ' : '🏡 New Lead: ') + $('Webhook').item.json.body.customer_name + ' - ' + $('Webhook').item.json.body.enquiry_type + ' (' + $('Webhook').item.json.body.city + ')' }}",
+        "emailType": "text",
+        "message": "=New Call Summary from Terra House AI Receptionist:\n\nCustomer: {{ $('Webhook').item.json.body.customer_name }}\nPhone: {{ $('Webhook').item.json.body.phone }}\nEnquiry: {{ $('Webhook').item.json.body.enquiry_type }}\nCity / Location: {{ $('Webhook').item.json.body.city }} - {{ $('Webhook').item.json.body.location }}\nProperty: {{ $('Webhook').item.json.body.property_size }} {{ $('Webhook').item.json.body.property_type }}\nBudget (PKR): {{ $('Webhook').item.json.body.budget_pkr }}\nPreferred Visit: {{ $('Webhook').item.json.body.preferred_visit }}\n\nRequirements:\n{{ $('Webhook').item.json.body.requirements }}\n\nCall Summary:\n{{ $('Webhook').item.json.body.call_summary }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -16
+      ],
+      "id": "7bb5019f-2826-4f71-85f8-818692508cdd",
+      "name": "Send a message",
+      "webhookId": "9231baa6-2cc8-407e-a814-6072efd86cde",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ogosQ7ATjxYvA3tt",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "call_id": "call_test_001",
+            "customer_name": "Usman Tariq",
+            "phone": "+923001234567",
+            "enquiry_type": "Buying",
+            "city": "Islamabad",
+            "location": "Multi Gardens B-17",
+            "property_type": "House",
+            "property_size": "10 Marla",
+            "budget_pkr": "35000000",
+            "requirements": "Corner plot preferred, 4 bedrooms, near park",
+            "preferred_visit": "2026-12-03 15:00",
+            "call_summary": "Customer called looking to buy a 10 Marla house in B-17 Islamabad with a budget of 3.5 Crore."
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fa44903f-afde-45b3-919f-abc3df22b771",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86595a18b9cafccad2e16d60900ff76c92795afb1d89e93c4692d2fc89bcbb4e"
+  },
+  "nodeGroups": [],
+  "id": "9QWHoi8ChSxNuLI7",
+  "tags": []
+}

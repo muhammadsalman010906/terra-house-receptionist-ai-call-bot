@@ -1,0 +1,47 @@
+{
+  "tools": [
+    {
+      "name": "save_lead",
+      "type": "apiRequest",
+      "method": "POST",
+      "url": "https://<YOUR_N8N_INSTANCE>/webhook/<LEAD_CAPTURE_PATH>",
+      "headers": {
+        "X-Terra-Secret": "<YOUR_SECRET_KEY>"
+      },
+      "body_properties": [
+        "customer_name",
+        "phone",
+        "enquiry_type",
+        "city",
+        "location",
+        "property_type",
+        "property_size",
+        "budget_pkr",
+        "requirements",
+        "preferred_visit",
+        "call_summary"
+      ],
+      "static_fields": {
+        "call_id": "{{ call.id }}"
+      }
+    },
+    {
+      "name": "manage_appointment",
+      "type": "apiRequest",
+      "method": "POST",
+      "url": "https://<YOUR_N8N_INSTANCE>/webhook/<APPOINTMENTS_PATH>",
+      "headers": {
+        "X-Terra-Secret": "<YOUR_SECRET_KEY>"
+      },
+      "body_properties": [
+        "action",
+        "customer_name",
+        "phone",
+        "appointment_type",
+        "property_location",
+        "appointment_start",
+        "appointment_end"
+      ]
+    }
+  ]
+}
